@@ -1,0 +1,8 @@
+.claude/
+__pycache__/
+.DS_Store
+images/src/
+# notes internes, non publiées
+A_CONFIRMER.md
+QUESTIONS-PROPRIETAIRE.md
+STRATEGIE-SEO-GEO.md

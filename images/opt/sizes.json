@@ -1,0 +1,86 @@
+{
+"abri-voiture-borne": [
+3000,
+2250
+],
+"chambre-bleue": [
+3000,
+2250
+],
+"chambre-mezzanine-lits": [
+3000,
+2250
+],
+"chambre-mezzanine": [
+3000,
+2250
+],
+"coin-lecture": [
+3000,
+2250
+],
+"cuisine-sejour": [
+3000,
+2250
+],
+"douche-espace-bien-etre": [
+2250,
+3000
+],
+"espace-bien-etre": [
+2580,
+2250
+],
+"espace-detente": [
+3000,
+2250
+],
+"facade-longere": [
+2856,
+2142
+],
+"jardin-balancoire": [
+3000,
+2250
+],
+"jardin-hamac": [
+3000,
+2250
+],
+"longere-jardin": [
+3000,
+1800
+],
+"piece-de-vie": [
+3000,
+2250
+],
+"salle-d-eau": [
+3000,
+2250
+],
+"salon-poele": [
+2640,
+2250
+],
+"sauna-velo": [
+3000,
+2250
+],
+"sauna": [
+3000,
+2250
+],
+"spa-bain-a-remous": [
+3000,
+2250
+],
+"spa-de-nage-aquabike": [
+3000,
+2250
+],
+"vue-aerienne": [
+3000,
+1282
+]
+}
