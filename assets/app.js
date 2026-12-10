@@ -23,6 +23,98 @@
     });
   }
 
+  // ================= ANIMATIONS =================
+  // html.anim est posé dans <head> seulement si le visiteur n'a pas réduit les animations sur son appareil
+  var root = document.documentElement, ANIM = root.classList.contains('anim'), IO = 'IntersectionObserver' in window;
+  var $$ = function (sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); };
+
+  // haut de page : le titre arrive mot à mot
+  var h1 = document.querySelector('.hero h1');
+  if (h1) {
+    if (ANIM) {
+      var wi = 0;
+      [].slice.call(h1.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3) return;
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'), s = document.createElement('span');
+          w.className = 'w'; s.textContent = part; s.style.setProperty('--i', wi++);
+          w.appendChild(s); frag.appendChild(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+    }
+    h1.classList.add('words');
+  }
+
+  // apparitions au défilement : textes qui montent, photos qui se dévoilent
+  var TXT = '.sec h2, .sec-head p, .lead p, .stats li, .split > div > h2, .split > div > h3, .split > div > p, .split > div > ul, .split > div > .links, ' +
+            '.who > div, .info-grid > div, .checks li, .ideas li, #faq details, .book-band h2, .book-band p, .book-band .btns, .gallery li, .reviews-head, ' +
+            '.prose > h2, .prose > h3, .prose > p, .prose > ul, .prose > ol, .prose > dl, .prose > table, .prose > .btns, .prose > details, ' +
+            '.days > div, .end-cta, .aside .box, .platform, .addr-card, .spa-foot > *, .cols-2 > *, .trio > div';
+  var IMG = '.ph:not(.hero .ph), .sites-map, .gmap';
+  if (ANIM && IO) {
+    var imgs = $$(IMG), seen = new Set(imgs);
+    imgs.forEach(function (el) { el.classList.add('rv-img'); });
+    var txts = $$(TXT).filter(function (el) { return !seen.has(el) && !el.closest('.hero, .page-head'); });
+    txts.forEach(function (el) { el.classList.add('rv'); });
+    var rio = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return a.target.compareDocumentPosition(b.target) & 2 ? 1 : -1; })
+        .forEach(function (e) {
+          e.target.style.setProperty('--d', Math.min(k++ * 0.08, 0.48) + 's');
+          e.target.classList.add('in'); rio.unobserve(e.target);
+        });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    imgs.concat(txts).forEach(function (el) { rio.observe(el); });
+  }
+
+  // la ligne de trajet se dessine, les chiffres défilent
+  if (IO) {
+    var once = function (sel, fn, margin) {
+      $$(sel).forEach(function (el) {
+        var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { o.disconnect(); fn(el); } }, { rootMargin: margin || '0px 0px -12% 0px' });
+        o.observe(el);
+      });
+    };
+    once('.route', function (el) { el.classList.add('in'); });
+    if (ANIM) once('[data-count]', function (el) {
+      var end = +el.dataset.count, t0 = null, dur = 1400 + end * 6;
+      var step = function (ts) {
+        if (!t0) t0 = ts;
+        var q = Math.min((ts - t0) / dur, 1);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - q, 3)));
+        if (q < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0'; requestAnimationFrame(step);
+    });
+  }
+
+  // en-tête compact, barre « Réserver » sur mobile
+  var head = document.querySelector('.top'), mbook = document.querySelector('.m-book');
+  var blockers = mbook ? $$('.hero, .book-band, .end-cta, .site-foot, .platforms') : [], blocked = false;
+  if (mbook && IO) {
+    var bio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target._v = e.isIntersecting; });
+      blocked = blockers.some(function (b) { return b._v; });
+      tick();
+    });
+    blockers.forEach(function (b) { bio.observe(b); });
+  }
+  var ticking = false;
+  var tick = function () {
+    var y = window.pageYOffset, vh = window.innerHeight;
+    if (head) head.classList.toggle('scrolled', y > 16);
+    if (mbook) mbook.classList.toggle('show', y > vh * 0.5 && !blocked);
+    ticking = false;
+  };
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+  window.addEventListener('resize', tick);
+  tick();
+
   // carte Google Maps (page Venir) : l'iframe n'est créée qu'au clic, pour ne rien charger chez Google avant
   [].forEach.call(document.querySelectorAll('.gmap'), function (box) {
     var btn = box.querySelector('.gmap-load');

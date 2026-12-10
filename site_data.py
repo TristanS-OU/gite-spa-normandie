@@ -366,3 +366,36 @@ SITES = [
     ("Veules-les-Roses", "Veules-les-Roses", "45 min", 49.8722, 0.7991),
     ("Étretat", "Étretat", "1 h 05", 49.7075, 0.2032),
 ]
+
+
+# ---------------------------------------------------------------------------
+# Banderole d'avis (accueil). Uniquement de VRAIS avis, recopiés depuis Abritel, Booking ou le livre d'or,
+# avec l'accord du voyageur pour le prénom. Ne jamais en inventer.
+# Format : text_fr / text_en (traduction signalée sur la version anglaise), name, source, date_fr / date_en, note.
+# Moins de 3 avis : des cartes « atouts du gîte » complètent la rangée. À partir de 3 : uniquement des avis.
+REVIEWS = [
+    # Seul avis publié à ce jour (relevé le 10/12/2026) : https://www.gites-de-france.com/fr/normandie/seine-maritime/gites-de-francer-gite-spa-normandie-76g2444
+    {"text_fr": "L'espace spa est vraiment agréable, avec une eau propre et saine, idéale pour se détendre. […] Nous recommandons vivement ce gîte !",
+     "text_en": "The spa area is really lovely, with clean, healthy water, ideal for relaxing. […] We highly recommend this gîte!",
+     "name": "Vivie", "source": "Gîtes de France", "date_fr": "octobre 2026", "date_en": "October 2026", "note": 5},
+]
+
+# Cartes « atouts » glissées entre les avis tant qu'il y en a peu (titre, précision)
+HIGHLIGHTS = {
+    "fr": [("80 m² de bien-être", "Jacuzzi, spa de nage et sauna, rien que pour vous"),
+           ("Spa de nage chauffé", "4 × 2 m, avec aquabike immergé"),
+           ("Longère du pays de Caux", "Silex, brique, colombages et poutres apparentes"),
+           ("Gîtes de France, 3 épis", "Un gîte labellisé et classé"),
+           ("Jusqu'à 5 personnes", "2 chambres, dont une avec mezzanine"),
+           ("Poêle à bois", "La première flambée est offerte"),
+           ("2 h de Paris", "Par l'A13, à 30 min de Rouen"),
+           ("40 min de la mer", "Dieppe et la côte d'Albâtre")],
+    "en": [("80 m² of wellness", "Hot tub, swim spa and sauna, just for you"),
+           ("Heated swim spa", "4 × 2 m, with an underwater aquabike"),
+           ("Pays de Caux longhouse", "Flint, brick, timber frame and exposed beams"),
+           ("Gîtes de France, 3 épis", "An approved, graded holiday cottage"),
+           ("Sleeps up to 5", "2 bedrooms, one with a mezzanine"),
+           ("Wood-burning stove", "Your first fire is on us"),
+           ("2 h from Paris", "Via the A13, 30 min from Rouen"),
+           ("40 min from the sea", "Dieppe and the Alabaster Coast")],
+}

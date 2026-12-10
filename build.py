@@ -18,7 +18,7 @@ import urllib.parse
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from site_data import ALTS, CONFIG, GALLERY, PAGES, S, SITES  # noqa: E402
+from site_data import ALTS, CONFIG, GALLERY, HIGHLIGHTS, PAGES, REVIEWS, S, SITES  # noqa: E402
 
 for arg in sys.argv[1:]:
     if "=" in arg:
@@ -218,6 +218,13 @@ def aside_html(lang, key):
             f'<div class="box"><h2>{s["aside_more"]}</h2><ul>{rel}</ul></div></aside>')
 
 
+def mbook_html(lang):
+    s = S[lang]
+    return (f'<div class="m-book" aria-label="{s["aside_h"]}" role="region">'
+            f'<a class="btn btn-primary" href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="barre-mobile">{s["cta_abritel"]}</a>'
+            f'<a class="btn btn-secondary" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="barre-mobile">Booking</a></div>')
+
+
 def footer_html(lang):
     s = S[lang]
     pages = "".join(f'<li><a href="{href(lang, lang, k)}">{PAGES[k][lang]["crumb"]}</a></li>' for k in ("home", "spa", "gite", "alentours", "acces"))
@@ -316,6 +323,7 @@ def head_html(lang, key, meta, root):
 {preload}
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/style.css">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")</script>
 {analytics}
 <script type="application/ld+json">
 {jsonld(lang, key, meta)}
@@ -323,6 +331,30 @@ def head_html(lang, key, meta, root):
 
 
 HERO_SIZES = "100vw"
+
+
+def reviews_html(lang):
+    """Banderole de cartes qui défile seule (sans lien avec le défilement de la page).
+    Avis réels uniquement ; tant qu'il y en a moins de 3, des cartes « atouts du gîte » complètent la rangée."""
+    fr = lang == "fr"
+    out_of = "sur 5" if fr else "out of 5"
+    tr = "" if fr else " · translated from French"
+    q1, q2 = ("«\u00a0", "\u00a0»") if fr else ("“", "”")
+    revs = [f'<li class="rev"><figure><p class="stars" role="img" aria-label="{r["note"]} {out_of}">{"★" * int(r["note"])}</p>'
+            f'<blockquote><p>{q1}{E(r["text_" + lang])}{q2}</p></blockquote>'
+            f'<figcaption>{E(r["name"])} · {E(r["source"])} · {E(r["date_" + lang])}{tr}</figcaption></figure></li>' for r in REVIEWS]
+    if len(revs) >= 3:
+        cards, title = revs, ("Ils ont séjourné au gîte" if fr else "What our guests say")
+    else:
+        tag = "Le gîte" if fr else "The cottage"
+        feats = [f'<li class="rev feat"><div><p class="tag">{tag}</p><p class="ft">{E(a)}</p><p class="fs">{E(b)}</p></div></li>'
+                 for a, b in HIGHLIGHTS[lang]]
+        half = len(feats) // 2
+        cards = revs + feats[:half] + revs + feats[half:] if revs else feats  # chaque avis revient deux fois par tour
+        title = "Avis et atouts du gîte" if fr else "Guest reviews and highlights"
+    items = "".join(cards)
+    return (f'<section class="reviews has-reviews" aria-labelledby="h-reviews"><h2 class="reviews-head wrap" id="h-reviews">{title}</h2>'
+            f'<div class="marquee-wrap"><div class="marquee"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div></div></section>')
 
 
 def home_hero(lang, root):
@@ -340,7 +372,7 @@ def home_hero(lang, root):
     return (f'<section class="hero" aria-labelledby="h1">'
             f'<div class="hero-media">{pic("longere-jardin", lang, HERO_SIZES, root, eager=True)}</div>'
             f'<div class="hero-in"><h1 id="h1">{h1}</h1><p>{intro}</p>{book_btns(lang, "hero", light=True)}</div></section>'
-            f'<div class="wrap">{route_html(lang)}</div>')
+            f'<div class="wrap">{route_html(lang)}</div>')  # banderole d'avis retirée : remettre {reviews_html(lang)} ici pour la réactiver
 
 
 def typo(page, lang):
@@ -376,6 +408,7 @@ def render(lang, key):
 <main id="main">
 {main}
 </main>
+{mbook_html(lang)}
 {footer_html(lang)}
 <script src="{root}assets/app.js" defer></script>
 </body>
