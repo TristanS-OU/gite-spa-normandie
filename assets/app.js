@@ -24,6 +24,26 @@
   }
 
   // ================= ANIMATIONS =================
+  // effet 3D lié au défilement : la grande photo du haut de page s'enfonce en perspective, le titre s'éloigne
+  (function () {
+    if (!document.documentElement.classList.contains('anim')) return;
+    var hero = document.querySelector('.hero, .page-hero');
+    if (!hero) return;
+    var media = hero.querySelector('.hero-media, .page-photo'), text = hero.querySelector('.hero-in, .ph-in');
+    var ticking = false;
+    var draw = function () {
+      ticking = false;
+      var h = hero.offsetHeight || 1, p = Math.min(Math.max(window.scrollY / h, 0), 1);
+      media.style.transform = 'translate3d(0,' + (p * 28).toFixed(2) + '%,0) scale(' + (1 + p * 0.16).toFixed(4) + ') rotateX(' + (p * 9).toFixed(2) + 'deg)';
+      if (text) {
+        text.style.transform = 'translate3d(0,' + (-p * 90).toFixed(1) + 'px,' + (-p * 160).toFixed(1) + 'px)';
+        text.style.opacity = Math.max(1 - p * 1.5, 0).toFixed(3);
+      }
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
+    draw();
+  })();
+
   // html.anim est posé dans <head> seulement si le visiteur n'a pas réduit les animations sur son appareil
   var root = document.documentElement, ANIM = root.classList.contains('anim'), IO = 'IntersectionObserver' in window;
   var $$ = function (sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); };
@@ -32,8 +52,9 @@
   var h1 = document.querySelector('.hero h1');
   if (h1) {
     if (ANIM) {
-      var wi = 0;
-      [].slice.call(h1.childNodes).forEach(function (n) {
+      var wi = 0, nodes = [].slice.call(h1.childNodes);
+      [].slice.call(h1.querySelectorAll('em')).forEach(function (em) { nodes = nodes.concat([].slice.call(em.childNodes)); });
+      nodes.forEach(function (n) {
         if (n.nodeType !== 3) return;
         var frag = document.createDocumentFragment();
         n.textContent.split(/(\s+)/).forEach(function (part) {

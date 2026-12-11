@@ -1,16 +1,27 @@
-<section class="sec sec-lead" aria-label="Présentation du gîte">
+<section class="sec sec-lead" id="bienvenue" aria-label="Présentation du gîte">
   <div class="wrap lead">
+    <p class="eyebrow">Bienvenue à la longère</p>
     <p>Derrière ses colombages et ses murs de silex, cette maison de caractère accueille jusqu'à cinq personnes dans une atmosphère douce et conviviale. On s'y retrouve pour ralentir, profiter du calme de la campagne, partager de bons moments et s'accorder une pause bien-être.</p>
     <p>Et pour rendre le séjour encore plus agréable, le rez-de-chaussée abrite un espace de 80 m² entièrement réservé aux occupants du gîte : bain à remous (jacuzzi), spa de nage chauffé et sauna.</p>
     <p>Que vous rêviez d'un week-end en amoureux, de quelques jours en famille ou d'une escapade entre amis, notre gîte avec spa privatif en Normandie vous invite à prendre le temps.</p>
   </div>
-  <div class="wrap"><ul class="stats"><li><b><span data-count="80">80</span>&nbsp;m²</b><span>d'espace bien-être privatif</span></li><li><b><span data-count="5">5</span></b><span>personnes, 2 chambres</span></li><li><b><span data-count="3">3</span>&nbsp;h</b><span>de spa par nuit réservée</span></li><li><b><span data-count="2">2</span>&nbsp;h</b><span>de Paris par l'A13</span></li></ul></div>
+  <div class="wrap"><ul class="stats"><li><b><span data-count="80">80</span><i>m²</i></b><span>d'espace bien-être privatif</span></li><li><b><span data-count="5">5</span></b><span>voyageurs, 2 chambres</span></li><li><b><span data-count="3">3</span><i>h</i></b><span>de spa privatif par jour</span></li><li><b><span data-count="2">2</span><i>h</i></b><span>de Paris par l'A13</span></li></ul></div>
+</section>
+
+<section class="sec sec-dark" id="photos" aria-labelledby="h-photos">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Les photos</p><h2 id="h-photos">Notre <em>gîte</em></h2>
+      <p>La longère, l'espace bien-être, les chambres et le jardin, en grand format.</p>
+    </div>
+    {{GALLERY_HTML}}
+  </div>
 </section>
 
 <section class="sec sec-stone" id="maison" aria-labelledby="h-maison">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-maison">Une maison normande pleine de charme, rien que pour vous</h2>
+      <p class="eyebrow">La maison</p><h2 id="h-maison">Une maison normande pleine de charme, <em>rien que pour vous</em></h2>
     </div>
     <div class="split split-house">
       <div class="text">
@@ -35,11 +46,11 @@
       <h3>Un gîte pour cinq personnes</h3>
       <div>
         <ul class="checks">
-          <li>Deux chambres, dont une avec mezzanine.</li>
-          <li>Cinq couchages individuels de 90 × 200 cm.</li>
+          <li>Une chambre parentale avec mezzanine et une chambre à deux lits.</li>
+          <li>Un lit de 180 cm et trois lits de 90 cm, dont un en mezzanine.</li>
           <li>Une cuisine équipée ouverte sur le séjour.</li>
           <li>Un salon avec poêle à bois.</li>
-          <li>Une salle d'eau avec douche à l'italienne.</li>
+          <li>Une salle d'eau avec douche et produits de douche fournis.</li>
           <li>Un jardin avec balançoire et hamac.</li>
         </ul>
         <p class="more"><a class="link" href="{{L:gite}}">Découvrir le gîte et ses deux chambres</a></p>
@@ -48,10 +59,10 @@
   </div>
 </section>
 
-<section class="sec" id="spa" aria-labelledby="h-spa">
+<section class="sec sec-dark" id="spa" aria-labelledby="h-spa">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-spa">Un espace bien-être privatif de 80 m²</h2>
+      <p class="eyebrow">Le spa privatif</p><h2 id="h-spa">Un espace bien-être <em>privatif de 80 m²</em></h2>
       <p class="q">Et si le meilleur moment de votre séjour était celui où vous n'avez plus rien à prévoir ?</p>
     </div>
     <div class="cols-2">
@@ -59,8 +70,8 @@
       <p>Ici, pas besoin de partager les installations avec d'autres vacanciers. Vous profitez de votre moment de détente en toute tranquillité.</p>
     </div>
     <div class="spa-grid">
-      <figure class="ph ph-main">{{PIC:espace-bien-etre|(min-width:1080px) 760px, 94vw}}</figure>
-      <figure class="ph ph-a">{{PIC:spa-bain-a-remous|(min-width:1080px) 460px, 47vw}}</figure>
+      <figure class="ph ph-main">{{PIC:spa-aquabike|(min-width:1080px) 760px, 94vw}}</figure>
+      <figure class="ph ph-a">{{PIC:sauna-finlandais|(min-width:1080px) 460px, 47vw}}</figure>
       <figure class="ph ph-b">{{PIC:spa-de-nage-aquabike|(min-width:1080px) 460px, 47vw}}</figure>
     </div>
     <div class="who trio">
@@ -73,14 +84,14 @@
         <p>Installez-vous dans le bassin rond, laissez les jets faire leur travail et profitez simplement de l'instant.</p>
       </div>
       <div>
-        <h3>Un sauna pour prolonger la détente</h3>
+        <h3>Un sauna finlandais pour prolonger la détente</h3>
         <p>La cabine en bois complète cet espace dédié au bien-être. Après le spa, prenez le temps de vous poser sur les transats ou dans le petit salon.</p>
       </div>
     </div>
     <div class="spa-foot">
       <p>L'espace comprend également une douche et des WC séparés.</p>
       <div class="note">
-        <p><strong>Votre temps de bien-être :</strong> 3 heures par nuit réservée, sur un créneau convenu avec les propriétaires entre 10 h et 20 h.</p>
+        <p><strong>Votre temps de bien-être :</strong> 3 heures par jour, sur un créneau convenu avec les propriétaires entre 10 h et 20 h.</p>
         <p>Un vrai petit luxe pour un week-end spa en Normandie, à deux ou à plusieurs.</p>
         <a class="link" href="{{L:spa}}">Découvrir notre spa privatif, le sauna et les équipements</a>
       </div>
@@ -91,7 +102,7 @@
 <section class="sec sec-stone" id="pour-qui" aria-labelledby="h-qui">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-qui">Un séjour à votre rythme : en amoureux, en famille ou entre amis</h2>
+      <p class="eyebrow">Pour qui</p><h2 id="h-qui">Un séjour à votre rythme : <em>en amoureux, en famille ou entre amis</em></h2>
     </div>
     <div class="who">
       <div>
@@ -113,20 +124,11 @@
   </div>
 </section>
 
-<section class="sec sec-tight" id="photos" aria-labelledby="h-photos">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="h-photos">Les photos</h2>
-      <p>La longère, l'espace bien-être, les chambres et le jardin, en grand format.</p>
-    </div>
-    {{GALLERY_HTML}}
-  </div>
-</section>
 
 <section class="sec" id="alentours" aria-labelledby="h-alentours">
   <div class="wrap split">
     <div>
-      <h2 id="h-alentours">La Normandie à portée de main</h2>
+      <p class="eyebrow">Les alentours</p><h2 id="h-alentours">La Normandie <em>à portée de main</em></h2>
       <p>Séjourner à Saint-Ouen-du-Breuil, c'est profiter du calme de la campagne tout en restant à proximité de nombreuses découvertes.</p>
       <p>Notre gîte se trouve au cœur du pays de Caux, entre Rouen et la mer. Une situation idéale pour organiser un week-end en Normandie, alterner visites, balades et moments de repos.</p>
     </div>
@@ -151,7 +153,7 @@
 <section class="sec sec-stone" id="infos" aria-labelledby="h-infos">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-infos">Quelques informations pratiques avant votre séjour</h2>
+      <p class="eyebrow">Infos pratiques</p><h2 id="h-infos">Quelques informations pratiques <em>avant votre séjour</em></h2>
       <p>Pour préparer votre venue en toute tranquillité, voici les principales caractéristiques du gîte.</p>
     </div>
     <div class="info-grid">
@@ -160,7 +162,7 @@
         <ul>
           <li>Capacité : jusqu'à 5 personnes.</li>
           <li>Chambres : 2, dont une avec mezzanine.</li>
-          <li>Couchages : 5 lits de 90 × 200 cm, dont 2 jumelables.</li>
+          <li>Couchages : 1 lit de 180 cm, 1 lit de 90 cm en mezzanine, 2 lits de 90 cm.</li>
           <li>Cuisine équipée et pièce de vie avec poêle à bois.</li>
           <li>Draps fournis.</li>
         </ul>
@@ -171,16 +173,17 @@
           <li>Surface : 80 m².</li>
           <li>Bain à remous (jacuzzi) avec jets.</li>
           <li>Spa de nage chauffé de 4 × 2 mètres.</li>
-          <li>Sauna.</li>
+          <li>Sauna finlandais, aquabike et vélo d'appartement.</li>
           <li>Douche et WC séparés.</li>
-          <li>Accès privatif : 3 heures par nuit réservée, sur rendez-vous entre 10 h et 20 h.</li>
+          <li>Accès privatif : 3 heures par jour, sur rendez-vous entre 10 h et 20 h.</li>
         </ul>
       </div>
       <div>
         <h3>Votre arrivée</h3>
         <ul>
-          <li>Arrivée à partir de 17 h.</li>
-          <li>Départ avant 10 h.</li>
+          <li>Arrivée entre 16 h et 21 h.</li>
+          <li>Départ avant 10 h, aménagement possible.</li>
+          <li>Borne de recharge : 10 € par recharge.</li>
           <li>Parking privé sur place.</li>
           <li>Première flambée de bois offerte.</li>
         </ul>
@@ -188,6 +191,7 @@
       <div>
         <h3>À savoir</h3>
         <ul>
+          <li>Enfants bienvenus au spa, sous la responsabilité des parents.</li>
           <li>Animaux non acceptés (des poules vivent sur le terrain).</li>
           <li>Maison non-fumeur.</li>
           <li>Fêtes interdites.</li>
@@ -201,7 +205,7 @@
 
 <section class="sec" id="faq" aria-labelledby="h-faq">
   <div class="wrap split">
-    <div><h2 id="h-faq">Vos questions avant de réserver</h2></div>
+    <div class="faq-head"><p class="eyebrow">Questions</p><h2 id="h-faq">Vos questions <em>avant de réserver</em></h2></div>
     <div class="faq">{{FAQ_HTML}}</div>
   </div>
 </section>
@@ -210,7 +214,7 @@
   <div class="wrap">
     <figure class="ph">{{PIC:spa-de-nage-aquabike|(min-width:1080px) 620px, 94vw}}</figure>
     <div class="book-body">
-      <h2 id="h-book">Et si vous preniez le temps de faire une pause ?</h2>
+      <p class="eyebrow">Réservation</p><h2 id="h-book">Et si vous preniez le temps <em>de faire une pause ?</em></h2>
       <p>Une maison normande pleine de charme, un jardin au calme, un poêle à bois pour les soirées fraîches et un espace bien-être rien que pour vous…</p>
       <p>Il ne reste plus qu'à choisir vos dates.</p>
       <p>Nous serons heureux de vous accueillir à Saint-Ouen-du-Breuil pour un séjour placé sous le signe du calme, de la convivialité et de la détente.</p>

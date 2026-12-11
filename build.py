@@ -187,13 +187,21 @@ def expand(content, lang, root):
     return content
 
 
-def nav_html(lang, key):
+def logo_html(root):
+    """Logo du propriétaire : version verte (fond ivoire) et version claire (sur la photo), le nom seul sur petit écran."""
+    def one(cls, full, name):
+        return (f'<picture class="logo {cls}"><source media="(max-width: 480px)" srcset="{root}assets/{name}">'
+                f'<img src="{root}assets/{full}" width="618" height="96" alt=""></picture>')
+    return one("logo-dark", "logo.png", "logo-nom.png") + one("logo-light", "logo-clair.png", "logo-nom-clair.png")
+
+
+def nav_html(lang, key, over=False, root=""):
     s = S[lang]
     items = "".join(f'<a href="{href(lang, lang, k)}"{" aria-current=\"page\"" if k == key else ""}>{label}</a>' for label, k in s["nav"])
     toggle = "".join(f'<a href="{href(lang, l, key)}" lang="{l}" hreflang="{l}" aria-label="{S[l]["lang_name"]}"'
                      f'{" aria-current=\"true\"" if l == lang else ""} data-track="Langue">{l.upper()}</a>' for l in LANGS)
-    return (f'<header class="top"><div class="wrap nav">'
-            f'<a class="brand" href="{href(lang, lang, "home")}" aria-label="{s["brand_aria"]}">{C["BRAND"]}<small>{C["VILLE"]}</small></a>'
+    return (f'<header class="top{" over" if over else ""}"><div class="wrap nav">'
+            f'<a class="brand" href="{href(lang, lang, "home")}" aria-label="{s["brand_aria"]}">{logo_html(root)}<span class="logo-rail"><img class="lr-dark" src="{root}assets/logo-complet.png" width="640" height="364" alt=""><img class="lr-light" src="{root}assets/logo-clair-complet.png" width="640" height="364" alt=""></span></a>'
             f'<nav aria-label="{s["nav_label"]}" class="menu" id="menu">{items}</nav>'
             f'<div class="nav-end"><div class="lang" role="group" aria-label="{s["lang_label"]}">{toggle}</div>'
             f'<a class="btn btn-outline btn-sm" href="{href(lang, lang, "reserver")}"{" aria-current=\"page\"" if key == "reserver" else ""}>{s["book"]}</a>'
@@ -206,8 +214,13 @@ def page_head(lang, key, meta, root):
     crumbs = (f'<nav class="crumbs" aria-label="{s["crumbs"]}"><ol><li><a href="{href(lang, lang, "home")}">{s["home_crumb"]}</a></li>'
               f'<li aria-current="page">{meta["crumb"]}</li></ol></nav>')
     sub = f'<p class="lede">{meta["sub"]}</p>' if meta.get("sub") else ""
-    img = f'<figure class="page-photo">{pic(meta["hero"], lang, "(min-width:1320px) 1240px, 94vw", root, eager=True, alt=meta["hero_alt"])}</figure>' if meta.get("hero") else ""
-    return f'<div class="wrap page-head">{crumbs}<div class="ph-grid"><h1>{meta["h1"]}</h1>{sub}</div>{img}</div>'
+    if not meta.get("hero"):
+        return f'<div class="wrap page-head">{crumbs}<div class="ph-grid"><h1>{meta["h1"]}</h1>{sub}</div></div>'
+    img = pic(meta["hero"], lang, "100vw", root, eager=True, alt=meta["hero_alt"])
+    eyebrow = f'<p class="eyebrow">{C["NOM"]}</p>'
+    return (f'<section class="page-hero"><figure class="page-photo">{img}</figure>'
+            f'<div class="wrap ph-in">{crumbs}{eyebrow}<h1>{meta["h1"]}</h1></div></section>'
+            + (f'<div class="wrap page-lede">{sub}</div>' if sub else ""))
 
 
 def aside_html(lang, key):
@@ -225,7 +238,7 @@ def mbook_html(lang):
             f'<a class="btn btn-secondary" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="barre-mobile">Booking</a></div>')
 
 
-def footer_html(lang):
+def footer_html(lang, root=""):
     s = S[lang]
     pages = "".join(f'<li><a href="{href(lang, lang, k)}">{PAGES[k][lang]["crumb"]}</a></li>' for k in ("home", "spa", "gite", "alentours", "acces"))
     contact = ""
@@ -236,7 +249,7 @@ def footer_html(lang):
     reg = f'<li>{s["reg"]} : {C["REG_NUM"]}</li>' if C["REG_NUM"] else ""
     social = "".join(f'<li><a href="{u}" rel="me noopener">{n}</a></li>' for n, u in (("Google", C["GBP_URL"]), ("Instagram", C["INSTAGRAM"]), ("Facebook", C["FACEBOOK"])) if u)
     return (f'<footer class="site-foot"><div class="wrap"><div class="foot">'
-            f'<div class="foot-id"><p class="brand">{C["BRAND"]}</p><address>{C["RUE"]}<br>{C["CP"]} {C["VILLE"]}<br>{C["DEPARTEMENT"]}, {C["REGION"]}{contact}</address></div>'
+            f'<div class="foot-id"><p class="brand"><img src="{root}assets/logo-clair-complet.png" width="640" height="364" alt="{C["BRAND"]}" loading="lazy"></p><address>{C["RUE"]}<br>{C["CP"]} {C["VILLE"]}<br>{C["DEPARTEMENT"]}, {C["REGION"]}{contact}</address></div>'
             f'<div><h2>{s["foot_pages"]}</h2><ul>{pages}</ul></div>'
             f'<div><h2>{s["foot_book"]}</h2><ul><li><a href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="footer">Abritel</a></li>'
             f'<li><a href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="footer">Booking</a></li>'
@@ -254,12 +267,13 @@ def jsonld(lang, key, meta):
         biz = {
             "@type": "VacationRental", "@id": biz_id, "name": C["NOM"], "description": s["biz_desc"],
             "url": abs_url(lang, "home"), "inLanguage": lang,
-            "image": [f"https://{C['DOMAINE']}/images/opt/{n}-1600.webp" for n in ("longere-jardin", "espace-bien-etre", "spa-bain-a-remous", "salon-poele", "chambre-mezzanine", "facade-longere")],
+            "logo": f"https://{C['DOMAINE']}/assets/icon-512.png",
+            "image": [f"https://{C['DOMAINE']}/images/opt/{n}-1600.webp" for n in ("longere-jardin", "spa-vue-ensemble", "spa-bain-a-remous", "salon-poele", "chambre-mezzanine", "facade-longere")],
             "address": {"@type": "PostalAddress", "streetAddress": C["RUE"], "postalCode": C["CP"], "addressLocality": C["VILLE"],
                         "addressRegion": C["REGION"], "addressCountry": "FR"},
             "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
             "hasMap": f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}",
-            "checkinTime": "17:00", "checkoutTime": "10:00", "petsAllowed": False, "smokingAllowed": False,
+            "checkinTime": "16:00", "checkoutTime": "10:00", "petsAllowed": False, "smokingAllowed": False,
             "starRating": {"@type": "Rating", "ratingValue": int(C["EPIS"]), "author": {"@type": "Organization", "name": "Gîtes de France"}},
             "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in s["amenities"]],
             "containsPlace": {"@type": "Accommodation", "additionalType": "EntirePlace", "name": s["house_name"],
@@ -291,11 +305,11 @@ def head_html(lang, key, meta, root):
     s = S[lang]
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{abs_url(l, key)}">' for l in LANGS)
     alts += f'<link rel="alternate" hreflang="x-default" href="{abs_url("fr", key)}">'
-    hero = "longere-jardin" if key == "home" else meta.get("hero")
+    hero = HOME_HERO if key == "home" else meta.get("hero")
     preload = ""
     if hero:
         srcset = ", ".join(f"{root}images/opt/{hero}-{w}.webp {w}w" for w in widths(hero))
-        isz = HERO_SIZES if key == "home" else "(min-width:1320px) 1240px, 94vw"
+        isz = "100vw"
         preload = f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset}" imagesizes="{isz}" fetchpriority="high">'
     analytics = ""
     if C["PLAUSIBLE_DOMAIN"]:
@@ -313,16 +327,19 @@ def head_html(lang, key, meta, root):
 {alts}
 <meta name="robots" content="{robots}">
 <meta name="geo.region" content="{C["GEO_REGION"]}"><meta name="geo.placename" content="{C["VILLE"]}"><meta name="geo.position" content="{C["LAT"]};{C["LON"]}"><meta name="ICBM" content="{C["LAT"]}, {C["LON"]}">
-<meta name="theme-color" content="#faf6ee">
+<meta name="theme-color" content="#263d30">
 {gsc}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{C["NOM"]}"><meta property="og:locale" content="{s["og_locale"]}"><meta property="og:locale:alternate" content="{S[OTHER[lang]]["og_locale"]}">
 <meta property="og:title" content="{E(title, quote=True)}"><meta property="og:description" content="{E(meta["desc"], quote=True)}">
 <meta property="og:url" content="{abs_url(lang, key)}"><meta property="og:image" content="{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="font" type="font/woff2" href="{root}fonts/schibsted-grotesk-var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{root}fonts/montserrat-var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{root}fonts/playfair-display-var.woff2" crossorigin>
 {preload}
-<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="icon" href="{root}assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="{root}assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
+<link rel="stylesheet" href="{root}assets/style.css?v={ASSET_V["style.css"]}">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")</script>
 {analytics}
 <script type="application/ld+json">
@@ -331,6 +348,11 @@ def head_html(lang, key, meta, root):
 
 
 HERO_SIZES = "100vw"
+# empreinte des fichiers : un navigateur ne réutilise jamais un ancien style.css / app.js après une mise à jour
+import hashlib as _hl
+ASSET_V = {n: _hl.md5((HERE / "assets" / n).read_bytes()).hexdigest()[:8] for n in ("style.css", "app.js")}
+
+HOME_HERO = "spa-vue-ensemble"   # « page de garde » choisie par le propriétaire
 
 
 def reviews_html(lang):
@@ -357,21 +379,41 @@ def reviews_html(lang):
             f'<div class="marquee-wrap"><div class="marquee"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div></div></section>')
 
 
+def bookbar_html(lang):
+    """Barre sous la photo d'accueil : pas de calendrier, juste deux liens vers les annonces Abritel et Booking."""
+    fr = lang == "fr"
+    title, sub = (("Voir les disponibilités", "Ouvert de mars à décembre · réservation en ligne") if fr
+                  else ("Check availability", "Open March to December · book online"))
+    return (f'<div class="bookbar" role="region" aria-label="{title}">'
+            f'<div class="bb-txt"><p class="bb-t">{title}</p><p class="bb-s">{sub}</p></div>'
+            f'<a class="btn btn-primary bb-btn" href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="barre-accueil">Abritel</a>'
+            f'<a class="btn btn-outline bb-btn" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="barre-accueil">Booking</a>'
+            f'</div>')
+
+
 def home_hero(lang, root):
-    s = S[lang]
     if lang == "fr":
-        h1 = ('Gîte avec spa privatif en Normandie<span class="vh"> : </span>'
+        eyebrow = "Saint-Ouen-du-Breuil · Pays de Caux"
+        h1 = ('Gîte avec spa privatif <em>en Normandie</em><span class="vh"> : </span>'
               '<span class="h1-sub">une parenthèse de bien-être au cœur du pays de Caux</span>')
-        intro = ("Bienvenue dans notre longère normande, à Saint-Ouen-du-Breuil, un petit village paisible "
-                 "situé à 30 minutes de Rouen et à proximité de la côte d'Albâtre.")
+        tags = "Spa de nage · Jacuzzi · Sauna finlandais"
+        intro = ("Une longère normande pour cinq, à 30 minutes de Rouen et à deux pas de la côte d'Albâtre. "
+                 "Classée Gîtes de France 3 épis.")
+        down = "Découvrir"
     else:
-        h1 = ('Normandy cottage with a private spa<span class="vh">: </span>'
+        eyebrow = "Saint-Ouen-du-Breuil · Pays de Caux"
+        h1 = ('Normandy cottage with <em>a private spa</em><span class="vh">: </span>'
               '<span class="h1-sub">a wellness retreat in the heart of the Pays de Caux</span>')
-        intro = ("Welcome to our Norman longhouse in Saint-Ouen-du-Breuil, a peaceful little village "
-                 "30 minutes from Rouen and close to the Alabaster Coast.")
+        tags = "Swim spa · Hot tub · Finnish sauna"
+        intro = ("A Norman longhouse for five, 30 minutes from Rouen and close to the Alabaster Coast. "
+                 "Rated 3 ears of wheat by Gîtes de France.")
+        down = "Discover"
     return (f'<section class="hero" aria-labelledby="h1">'
-            f'<div class="hero-media">{pic("longere-jardin", lang, HERO_SIZES, root, eager=True)}</div>'
-            f'<div class="hero-in"><h1 id="h1">{h1}</h1><p>{intro}</p>{book_btns(lang, "hero", light=True)}</div></section>'
+            f'<div class="hero-media">{pic(HOME_HERO, lang, HERO_SIZES, root, eager=True)}</div>'
+            f'<div class="hero-in"><p class="eyebrow">{eyebrow}</p><h1 id="h1">{h1}</h1>'
+            f'<p class="hero-tags">{tags}</p><p class="hero-intro">{intro}</p>'
+            f'<a class="hero-down" href="#bienvenue">{down}</a></div></section>'
+            f'<div class="wrap bookbar-wrap">{bookbar_html(lang)}</div>'
             f'<div class="wrap">{route_html(lang)}</div>')  # banderole d'avis retirée : remettre {reviews_html(lang)} ici pour la réactiver
 
 
@@ -404,13 +446,13 @@ def render(lang, key):
 </head>
 <body>
 <a class="skip" href="#main">{s["skip"]}</a>
-{nav_html(lang, key)}
+{nav_html(lang, key, over=key == "home" or bool(meta.get("hero")), root=root)}
 <main id="main">
 {main}
 </main>
 {mbook_html(lang)}
-{footer_html(lang)}
-<script src="{root}assets/app.js" defer></script>
+{footer_html(lang, root)}
+<script src="{root}assets/app.js?v={ASSET_V["app.js"]}" defer></script>
 </body>
 </html>
 '''

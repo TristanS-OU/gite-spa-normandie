@@ -27,10 +27,6 @@
 2250,
 3000
 ],
-"espace-bien-etre": [
-2580,
-2250
-],
 "espace-detente": [
 3000,
 2250
@@ -63,6 +59,10 @@
 2640,
 2250
 ],
+"sauna-finlandais": [
+5712,
+4284
+],
 "sauna-velo": [
 3000,
 2250
@@ -71,6 +71,10 @@
 3000,
 2250
 ],
+"spa-aquabike": [
+5712,
+4284
+],
 "spa-bain-a-remous": [
 3000,
 2250
@@ -78,6 +82,14 @@
 "spa-de-nage-aquabike": [
 3000,
 2250
+],
+"spa-vue-ensemble": [
+4032,
+3024
+],
+"velo-sauna": [
+5712,
+4284
 ],
 "vue-aerienne": [
 3000,

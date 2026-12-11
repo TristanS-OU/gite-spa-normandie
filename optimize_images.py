@@ -13,7 +13,6 @@ SRC, OUT = HERE / "images" / "src", HERE / "images" / "opt"
 OUT.mkdir(exist_ok=True)
 WIDTHS = [480, 800, 1200, 1600, 2400]
 CROPS = {
-    "espace-bien-etre": "crop=iw*0.86:ih:0:0",          # bras d'une personne sur le bord droit
     "vue-aerienne": "crop=iw:ih*0.76:0:ih*0.02",        # filigrane du drone en bas
     "longere-jardin": "crop=iw:ih*0.80:0:ih*0.06",
     "salon-poele": "crop=iw*0.88:ih:iw*0.12:0",        # personne dans le miroir à gauche
