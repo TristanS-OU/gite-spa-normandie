@@ -973,3 +973,90 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--forest); }
 .box-book .btn-secondary:hover, .end-cta .btn-secondary:hover { background: transparent; color: #fff; border-color: #fff; }
 .end-cta { border-radius: var(--r-photo); }
 .end-cta a:not(.btn) { color: #fff; text-decoration-color: var(--gold); }
+.platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .platforms { grid-template-columns: 1fr; } }
+
+/* --- calendrier des disponibilités (section #disponibilites, cachée tant qu'aucun calendrier iCal n'est branché) --- */
+.dispo { background: var(--white); }
+.cal { max-width: 920px; margin: 8px auto 0; }
+.cal-nav { display: flex; justify-content: space-between; margin-bottom: -40px; position: relative; z-index: 1; pointer-events: none; }
+.cal-nav button { pointer-events: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--forest); background: transparent; color: var(--forest); font-size: 16px; cursor: pointer; transition: background-color .2s, color .2s; }
+.cal-nav button:hover:not(:disabled) { background: var(--forest); color: #fff; }
+.cal-nav button:disabled { opacity: .3; cursor: default; }
+.cal-months { display: grid; grid-template-columns: 1fr; gap: 48px; }
+@media (min-width: 760px) { .cal-months { grid-template-columns: 1fr 1fr; } }
+.cal-title { margin: 0 0 18px; text-align: center; font-family: var(--serif); font-size: 22px; color: var(--forest); text-transform: capitalize; line-height: 40px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding-bottom: 6px; }
+.cal-d { display: grid; place-items: center; aspect-ratio: 1; font-size: 14px; border-radius: var(--r-photo); font-variant-numeric: tabular-nums; }
+.cal-d.free { background: #eef1ec; color: var(--forest); font-weight: 600; }
+.cal-d.booked { color: #b3b0a6; text-decoration: line-through; }
+.cal-d.closed { color: #c3bfb4; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(212, 185, 149, .25) 5px 6px); }
+.cal-d.past { color: #d2cfc6; }
+.cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.cal-key { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); }
+.cal-key li { display: flex; align-items: center; gap: 8px; }
+.cal-key li::before { content: ""; width: 14px; height: 14px; border-radius: 3px; }
+.cal-key .k-free::before { background: #eef1ec; border: 1px solid rgba(38, 61, 48, .25); }
+.cal-key .k-booked::before { background: linear-gradient(transparent 45%, #b3b0a6 45% 55%, transparent 55%); border: 1px solid #dcd8ce; }
+.cal-key .k-closed::before { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(212, 185, 149, .6) 3px 4px); border: 1px solid #e3dccd; }
+.cal-upd { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.cal-upd.demo { color: #9a5b2a; font-weight: 600; }
+.cal .btns { justify-content: center; margin-top: 28px; }
+
+/* --- photos d'ouverture à leur luminosité d'origine (demande du 11/12/2026) : aucun voile sombre, aucun filtre.
+       La lisibilité du texte vient seulement d'une ombre portée douce autour des lettres. --- */
+.hero-media img, .page-hero .page-photo img { filter: none; }
+.hero::after, .page-hero::after { content: none; background: none; }
+.hero, .page-hero { background: #cfc7b8; }
+.hero-in, .ph-in { text-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 0 18px rgba(0, 0, 0, .45), 0 0 42px rgba(0, 0, 0, .3); }
+.hero-in .eyebrow, .ph-in .eyebrow, .page-hero .crumbs { text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 14px rgba(0, 0, 0, .55); }
+.top.over::before { content: none; }
+@media (min-width: 1181px) {
+  .top.over::before { display: none; }
+  .top.over:not(.scrolled) .menu a, .top.over:not(.scrolled) .lang a { text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .45); }
+  .top.over:not(.scrolled) .lr-light { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .45)); }
+  .top.over:not(.scrolled) .btn-outline { text-shadow: 0 1px 2px rgba(0, 0, 0, .5); box-shadow: 0 0 18px rgba(0, 0, 0, .18); }
+}
+@media (max-width: 1180px) {
+  .top.over:not(.scrolled) .logo-light { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .45)); }
+}
+/* petits textes posés sur la photo : blancs, un peu plus gras, ombre serrée (la photo reste intacte) */
+.hero .eyebrow, .page-hero .eyebrow { color: #fff; }
+.hero-in .eyebrow, .ph-in .eyebrow, .page-hero .crumbs, .page-hero .crumbs a, .hero-in > p, .hero-tags, .hero-down {
+  text-shadow: 0 0 2px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .7), 0 0 16px rgba(0, 0, 0, .55); }
+.hero-in .eyebrow, .ph-in .eyebrow { font-weight: 600; }
+@media (min-width: 1181px) {
+  .top.over:not(.scrolled) .menu a, .top.over:not(.scrolled) .lang a {
+    font-weight: 600; text-shadow: 0 0 2px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .7), 0 0 16px rgba(0, 0, 0, .55); }
+  .top.over:not(.scrolled) .menu li { border-color: rgba(255, 255, 255, .5); }
+}
+
+/* mobile : logo complet empilé (maison + nom), comme dans la colonne sur ordinateur */
+@media (max-width: 480px) {
+  .logo img, .top.scrolled .logo img { height: 54px; width: auto; }
+  .top.scrolled .logo img { height: 46px; }
+  .top.over:not(.scrolled) .logo-light img { filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .5)); }
+}
+
+/* --- cartouche derrière le texte posé sur la photo : la photo garde ses couleurs partout autour,
+       le texte gagne un fond vert forêt translucide qui assure le contraste --- */
+.hero-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  width: fit-content; max-width: 100%; margin-inline: auto;
+  padding: clamp(22px, 3.4vh, 38px) clamp(22px, 4vw, 64px) clamp(24px, 3.6vh, 40px);
+  background: rgba(20, 34, 27, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  border: 1px solid rgba(212, 185, 149, .5); border-radius: 6px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .18); }
+.hero-card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(212, 185, 149, .2); border-radius: 3px; pointer-events: none; }
+/* dans le cartouche, plus besoin d'ombres lourdes sur les lettres */
+.hero-in .hero-card, .ph-in .hero-card, .hero-card .eyebrow, .hero-card .crumbs, .hero-card .crumbs a, .hero-card > p { text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.hero-card .eyebrow { color: #e3cfaa; }
+.hero-card .hero-intro { color: rgba(255, 255, 255, .9); }
+.hero-card .h1-sub { color: #f3ead9; }
+.hero-in .hero-down { margin-top: clamp(14px, 2.4vh, 26px); }
+.ph-in .hero-card .crumbs { margin-bottom: 14px; }
+.ph-in .hero-card h1 { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .hero-card { padding: 20px 16px 22px; }
+  .hero-card::before { inset: 4px; }
+}

@@ -61,9 +61,7 @@ def abs_url(lang, key, anchor=""):
 
 
 def book_url(lang, which):
-    if which == "booking":
-        return C["BOOKING_URL_EN"] if lang == "en" else C["BOOKING_URL"]
-    return C["ABRITEL_URL"]
+    return C["GDF_URL"]      # une seule plateforme de réservation : Gîtes de France
 
 
 def widths(name):
@@ -81,9 +79,9 @@ def pic(name, lang, sizes, root, eager=False, alt=None):
 
 def book_btns(lang, src, light=False):
     s = S[lang]
-    a = (f'<a class="btn btn-primary" href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="{src}">{s["cta_abritel"]}</a>'
-         f'<a class="btn btn-secondary" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="{src}">{s["cta_booking"]}</a>')
-    return f'<div class="btns{" on-dark" if light else ""}">{a}</div>'
+    # réservation uniquement sur Gîtes de France (décision du 11/12/2026)
+    a = f'<a class="btn btn-primary" href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="{src}">{s["cta_gdf"]}</a>'
+    return f'<div class="btns btns-book{" on-dark" if light else ""}">{a}</div>'
 
 
 def route_html(lang):
@@ -180,19 +178,20 @@ def expand(content, lang, root):
     content = re.sub(r"\{\{L:(\w+)(#[\w-]+)?\}\}", lambda m: href(lang, lang, m.group(1), m.group(2) or ""), content)
     content = re.sub(r"\{\{BOOK:(\w+)\}\}", lambda m: book_btns(lang, m.group(1)), content)
     rep = {"FAQ_HTML": faq_html(lang), "FAQ_SPA_HTML": faq_html(lang, "faq_spa"), "FAQ_GITE_HTML": faq_html(lang, "faq_gite"), "FACTS_HTML": facts_html(lang), "DIST_HTML": dist_html(lang), "WHO_HTML": who_html(lang),
-           "GALLERY_HTML": gallery_html(lang, root), "MAP_HTML": map_html(lang), "ROUTE_HTML": route_html(lang), "PLAN_SVG": plan_svg(lang),
-           "SITES_MAP": sites_map_html(lang), "URL_ABRITEL": book_url(lang, "abritel"), "URL_BOOKING": book_url(lang, "booking")}
+           "GALLERY_HTML": gallery_html(lang, root), "DISPO_HTML": dispo_html(lang, root), "MAP_HTML": map_html(lang), "ROUTE_HTML": route_html(lang), "PLAN_SVG": plan_svg(lang),
+           "SITES_MAP": sites_map_html(lang), "URL_GDF": book_url(lang, "gdf")}
     for k, v in rep.items():
         content = content.replace("{{" + k + "}}", v)
     return content
 
 
 def logo_html(root):
-    """Logo du propriétaire : version verte (fond ivoire) et version claire (sur la photo), le nom seul sur petit écran."""
+    """Logo du propriétaire : version verte (fond ivoire) et version claire (sur la photo).
+    Sur petit écran, le logo complet empilé (maison au-dessus du nom), plus lisible que la version en ligne."""
     def one(cls, full, name):
         return (f'<picture class="logo {cls}"><source media="(max-width: 480px)" srcset="{root}assets/{name}">'
                 f'<img src="{root}assets/{full}" width="618" height="96" alt=""></picture>')
-    return one("logo-dark", "logo.png", "logo-nom.png") + one("logo-light", "logo-clair.png", "logo-nom-clair.png")
+    return one("logo-dark", "logo.png", "logo-complet.png") + one("logo-light", "logo-clair.png", "logo-clair-complet.png")
 
 
 def nav_html(lang, key, over=False, root=""):
@@ -204,7 +203,7 @@ def nav_html(lang, key, over=False, root=""):
             f'<a class="brand" href="{href(lang, lang, "home")}" aria-label="{s["brand_aria"]}">{logo_html(root)}<span class="logo-rail"><img class="lr-dark" src="{root}assets/logo-complet.png" width="640" height="364" alt=""><img class="lr-light" src="{root}assets/logo-clair-complet.png" width="640" height="364" alt=""></span></a>'
             f'<nav aria-label="{s["nav_label"]}" class="menu" id="menu">{items}</nav>'
             f'<div class="nav-end"><div class="lang" role="group" aria-label="{s["lang_label"]}">{toggle}</div>'
-            f'<a class="btn btn-outline btn-sm" href="{href(lang, lang, "reserver")}"{" aria-current=\"page\"" if key == "reserver" else ""}>{s["book"]}</a>'
+            f'<a class="btn btn-outline btn-sm" href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="menu">{s["book"]}</a>'
             f'<button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-open="{s["menu"]}" data-close="{s["close"]}">{s["menu"]}</button></div>'
             f'</div></header>')
 
@@ -219,7 +218,7 @@ def page_head(lang, key, meta, root):
     img = pic(meta["hero"], lang, "100vw", root, eager=True, alt=meta["hero_alt"])
     eyebrow = f'<p class="eyebrow">{C["NOM"]}</p>'
     return (f'<section class="page-hero"><figure class="page-photo">{img}</figure>'
-            f'<div class="wrap ph-in">{crumbs}{eyebrow}<h1>{meta["h1"]}</h1></div></section>'
+            f'<div class="wrap ph-in"><div class="hero-card">{crumbs}{eyebrow}<h1>{meta["h1"]}</h1></div></div></section>'
             + (f'<div class="wrap page-lede">{sub}</div>' if sub else ""))
 
 
@@ -234,8 +233,7 @@ def aside_html(lang, key):
 def mbook_html(lang):
     s = S[lang]
     return (f'<div class="m-book" aria-label="{s["aside_h"]}" role="region">'
-            f'<a class="btn btn-primary" href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="barre-mobile">{s["cta_abritel"]}</a>'
-            f'<a class="btn btn-secondary" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="barre-mobile">Booking</a></div>')
+            f'<a class="btn btn-primary" href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="barre-mobile">{s["cta_gdf"]}</a></div>')
 
 
 def footer_html(lang, root=""):
@@ -251,8 +249,7 @@ def footer_html(lang, root=""):
     return (f'<footer class="site-foot"><div class="wrap"><div class="foot">'
             f'<div class="foot-id"><p class="brand"><img src="{root}assets/logo-clair-complet.png" width="640" height="364" alt="{C["BRAND"]}" loading="lazy"></p><address>{C["RUE"]}<br>{C["CP"]} {C["VILLE"]}<br>{C["DEPARTEMENT"]}, {C["REGION"]}{contact}</address></div>'
             f'<div><h2>{s["foot_pages"]}</h2><ul>{pages}</ul></div>'
-            f'<div><h2>{s["foot_book"]}</h2><ul><li><a href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="footer">Abritel</a></li>'
-            f'<li><a href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="footer">Booking</a></li>'
+            f'<div><h2>{s["foot_book"]}</h2><ul><li><a href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="footer">Gîtes de France</a></li>'
             f'<li><a href="{href(lang, lang, "reserver")}">{PAGES["reserver"][lang]["crumb"]}</a></li></ul></div>'
             f'<div><h2>{s["foot_info"]}</h2><ul><li>{s["label"]}</li>{reg}<li><a href="{href(lang, lang, "mentions")}">{PAGES["mentions"][lang]["crumb"]}</a></li>{social}</ul></div></div>'
             f'<div class="foot-bottom"><p>© {C["ANNEE"]} {C["NOM"]}. {s["foot_note"]}</p><p>{fill(s["updated"], lang)}</p></div></div></footer>')
@@ -280,8 +277,8 @@ def jsonld(lang, key, meta):
                               "numberOfBedrooms": int(C["CHAMBRES"]), "numberOfBathroomsTotal": 1,
                               "occupancy": {"@type": "QuantitativeValue", "value": int(C["CAPACITE"])},
                               "bed": {"@type": "BedDetails", "numberOfBeds": int(C["LITS"]), "typeOfBed": "Single"}},
-            "sameAs": [C["ABRITEL_URL"], C["BOOKING_URL"]] + [u for u in (C["GBP_URL"], C["INSTAGRAM"], C["FACEBOOK"]) if u],
-            "potentialAction": {"@type": "ReserveAction", "target": C["ABRITEL_URL"]},
+            "sameAs": [C["GDF_URL"]] + [u for u in (C["GBP_URL"], C["INSTAGRAM"], C["FACEBOOK"]) if u],
+            "potentialAction": {"@type": "ReserveAction", "target": C["GDF_URL"]},
         }
         if C["TEL_INTL"]:
             biz["telephone"] = C["TEL_INTL"]
@@ -380,15 +377,43 @@ def reviews_html(lang):
 
 
 def bookbar_html(lang):
-    """Barre sous la photo d'accueil : pas de calendrier, juste deux liens vers les annonces Abritel et Booking."""
+    """Barre sous la photo d'accueil : les disponibilités se consultent sur le calendrier Gîtes de France.
+    Quand le calendrier du site est branché (liens iCal), le bouton y descend directement (voir app.js)."""
     fr = lang == "fr"
-    title, sub = (("Voir les disponibilités", "Ouvert de mars à décembre · réservation en ligne") if fr
-                  else ("Check availability", "Open March to December · book online"))
+    title, sub, cta = (("Voir les disponibilités", "Calendrier mois par mois · ouvert de mars à décembre", "Voir le calendrier") if fr
+                       else ("Check availability", "Month-by-month calendar · open March to December", "See the calendar"))
     return (f'<div class="bookbar" role="region" aria-label="{title}">'
             f'<div class="bb-txt"><p class="bb-t">{title}</p><p class="bb-s">{sub}</p></div>'
-            f'<a class="btn btn-primary bb-btn" href="{book_url(lang, "abritel")}" rel="noopener" data-track="Abritel" data-src="barre-accueil">Abritel</a>'
-            f'<a class="btn btn-outline bb-btn" href="{book_url(lang, "booking")}" rel="noopener" data-track="Booking" data-src="barre-accueil">Booking</a>'
+            f'<a class="btn btn-primary bb-btn bb-cal" href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="barre-accueil">{cta}</a>'
             f'</div>')
+
+
+def dispo_html(lang, root):
+    """Calendrier des disponibilités, mois par mois, alimenté par le calendrier Gîtes de France (export iCal du propriétaire),
+    lu par dispo.php sur l'hébergement IONOS. Caché tant qu'aucune donnée n'est disponible : jamais de dates inventées."""
+    fr = lang == "fr"
+    L = (dict(eyebrow="Disponibilités", h2="Choisissez vos dates <em>sur le calendrier</em>",
+              intro="Les nuits barrées sont déjà réservées. Le gîte est fermé en janvier et février.",
+              free="Libre", booked="Réservé", closed="Fermé", prev="Mois précédent", next="Mois suivant",
+              upd="Calendrier mis à jour", gdf="Réserver sur Gîtes de France",
+              days="lu ma me je ve sa di", locale="fr-FR") if fr else
+         dict(eyebrow="Availability", h2="Pick your dates <em>on the calendar</em>",
+              intro="Struck-through nights are already booked. The cottage is closed in January and February.",
+              free="Free", booked="Booked", closed="Closed", prev="Previous month", next="Next month",
+              upd="Calendar updated", gdf="Book on Gîtes de France",
+              days="Mo Tu We Th Fr Sa Su", locale="en-GB"))
+    return (f'<section class="sec dispo" id="disponibilites" aria-labelledby="h-dispo" hidden '
+            f'data-src="{root}dispo.php" '
+            f'data-locale="{L["locale"]}" data-days="{L["days"]}" data-upd="{L["upd"]}">'
+            f'<div class="wrap"><div class="sec-head"><p class="eyebrow">{L["eyebrow"]}</p><h2 id="h-dispo">{L["h2"]}</h2><p>{L["intro"]}</p></div>'
+            f'<div class="cal" aria-live="polite">'
+            f'<div class="cal-nav"><button type="button" class="cal-prev" aria-label="{L["prev"]}">←</button>'
+            f'<button type="button" class="cal-next" aria-label="{L["next"]}">→</button></div>'
+            f'<div class="cal-months"></div>'
+            f'<div class="cal-foot"><ul class="cal-key"><li class="k-free">{L["free"]}</li><li class="k-booked">{L["booked"]}</li><li class="k-closed">{L["closed"]}</li></ul>'
+            f'<p class="cal-upd"></p></div>'
+            f'<div class="btns"><a class="btn btn-primary" href="{book_url(lang, "gdf")}" rel="noopener" data-track="Gîtes de France" data-src="calendrier">{L["gdf"]}</a></div>'
+            f'</div></div></section>')
 
 
 def home_hero(lang, root):
@@ -410,8 +435,8 @@ def home_hero(lang, root):
         down = "Discover"
     return (f'<section class="hero" aria-labelledby="h1">'
             f'<div class="hero-media">{pic(HOME_HERO, lang, HERO_SIZES, root, eager=True)}</div>'
-            f'<div class="hero-in"><p class="eyebrow">{eyebrow}</p><h1 id="h1">{h1}</h1>'
-            f'<p class="hero-tags">{tags}</p><p class="hero-intro">{intro}</p>'
+            f'<div class="hero-in"><div class="hero-card"><p class="eyebrow">{eyebrow}</p><h1 id="h1">{h1}</h1>'
+            f'<p class="hero-tags">{tags}</p><p class="hero-intro">{intro}</p></div>'
             f'<a class="hero-down" href="#bienvenue">{down}</a></div></section>'
             f'<div class="wrap bookbar-wrap">{bookbar_html(lang)}</div>'
             f'<div class="wrap">{route_html(lang)}</div>')  # banderole d'avis retirée : remettre {reviews_html(lang)} ici pour la réactiver
@@ -492,7 +517,7 @@ fr, en = S["fr"], S["en"]
 llms = (f"# {C['NOM']}\n\n"
         f"> {fr['biz_desc']}\n> {en['biz_desc']}\n\n"
         "## Fiche pratique\n" + "".join(f"- {a} : {b}\n" for a, b in fr["facts"]) +
-        f"- Réservation : Abritel ({C['ABRITEL_URL']}) ou Booking ({C['BOOKING_URL']})\n\n"
+        f"- Réservation : Gîtes de France ({C['GDF_URL']})\n\n"
         "## Temps de trajet en voiture (environ)\n" + "".join(f"- {a} : {b}\n" for a, b in fr["dist"]) +
         "- Paris : 2 h\n\n"
         "## Questions fréquentes\n" + "".join(f"- {q} {a}\n" for q, a in fr["faq"]) +

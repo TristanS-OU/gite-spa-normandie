@@ -219,3 +219,81 @@
   });
   box.addEventListener('close', function () { if (opener) opener.focus(); });
 })();
+
+// ================= CALENDRIER DES DISPONIBILITÉS =================
+// Les nuits réservées viennent du calendrier Gîtes de France (export iCal du propriétaire), lu par dispo.php
+// sur l'hébergement IONOS. Sans données, la section reste cachée : on n'affiche jamais de disponibilités inventées. Format : { "updated": "2026-12-11T10:00:00Z", "booked": [["2027-04-10", "2027-04-12"], ...] }
+// (date de départ exclue : le jour du départ d'un voyageur est libre pour une arrivée).
+(function () {
+  'use strict';
+  var sec = document.getElementById('disponibilites');
+  if (!sec || !window.fetch) return;
+  var CLOSED_MONTHS = [0, 1];               // janvier, février
+  var MONTHS_AHEAD = 12;
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !Array.isArray(d.booked)) throw new Error('format');
+      return d;
+    });
+  }
+  var load = getJSON(sec.dataset.src);
+
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  load.then(function (data) {
+    var booked = {};
+    data.booked.forEach(function (r) {
+      var d = new Date(r[0] + 'T12:00:00'), end = new Date(r[1] + 'T12:00:00');
+      for (; d < end; d.setDate(d.getDate() + 1)) booked[iso(d)] = 1;
+    });
+    var today = new Date(); today.setHours(12, 0, 0, 0);
+    var first = new Date(today.getFullYear(), today.getMonth(), 1, 12);
+    var offset = 0;
+    var box = sec.querySelector('.cal-months');
+    var prev = sec.querySelector('.cal-prev'), next = sec.querySelector('.cal-next');
+    var fmt = new Intl.DateTimeFormat(sec.dataset.locale, { month: 'long', year: 'numeric' });
+    var days = sec.dataset.days.split(' ');
+    var perView = function () { return window.matchMedia('(min-width: 760px)').matches ? 2 : 1; };
+
+    function month(m0) {
+      var y = m0.getFullYear(), m = m0.getMonth();
+      var html = '<div class="cal-m"><p class="cal-title">' + fmt.format(m0) + '</p><div class="cal-grid" role="grid">';
+      days.forEach(function (d) { html += '<span class="cal-dow" aria-hidden="true">' + d + '</span>'; });
+      var lead = (new Date(y, m, 1).getDay() + 6) % 7;
+      for (var i = 0; i < lead; i++) html += '<span></span>';
+      var n = new Date(y, m + 1, 0).getDate();
+      for (var day = 1; day <= n; day++) {
+        var d = new Date(y, m, day, 12), key = iso(d), cls = 'free';
+        if (d < today) cls = 'past';
+        else if (CLOSED_MONTHS.indexOf(m) > -1) cls = 'closed';
+        else if (booked[key]) cls = 'booked';
+        html += '<span class="cal-d ' + cls + '" role="gridcell">' + day + '</span>';
+      }
+      return html + '</div></div>';
+    }
+    function render() {
+      var k = perView(), html = '';
+      for (var i = 0; i < k; i++) html += month(new Date(first.getFullYear(), first.getMonth() + offset + i, 1, 12));
+      box.innerHTML = html;
+      prev.disabled = offset <= 0;
+      next.disabled = offset + k > MONTHS_AHEAD;
+    }
+    prev.addEventListener('click', function () { offset = Math.max(0, offset - 1); render(); });
+    next.addEventListener('click', function () { offset = Math.min(MONTHS_AHEAD, offset + 1); render(); });
+    window.addEventListener('resize', render);
+    render();
+
+    var upd = sec.querySelector('.cal-upd');
+    if (data.updated) {
+      var t = new Date(data.updated);
+      upd.textContent = sec.dataset.upd + ' : ' + t.toLocaleString(sec.dataset.locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    }
+    sec.hidden = false;
+    // le bouton de la barre sous la photo descend alors vers ce calendrier plutôt que de quitter le site
+    [].forEach.call(document.querySelectorAll('.bb-cal'), function (a) { a.setAttribute('href', '#disponibilites'); a.removeAttribute('rel'); });
+  }).catch(function () { /* pas encore de calendrier : la section reste cachée, le bouton mène à Gîtes de France */ });
+})();

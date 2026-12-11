@@ -6,3 +6,8 @@ images/src/
 A_CONFIRMER.md
 QUESTIONS-PROPRIETAIRE.md
 STRATEGIE-SEO-GEO.md
+
+# calendrier : lien iCal privé et cache
+dispo-config.php
+dispo-cache.json
+dispo-cache.json.tmp
