@@ -84,6 +84,33 @@ def book_btns(lang, src, light=False):
     return f'<div class="btns btns-book{" on-dark" if light else ""}">{a}</div>'
 
 
+def contact_html(lang, src):
+    """Contact direct du propriétaire (mail + téléphone). Rien ne s'affiche tant que TEL / EMAIL sont vides dans
+    site_data.py ; sur la page Réservation, le renvoi vers l'annonce Gîtes de France reste alors à la place."""
+    fr = lang == "fr"
+    if not (C["EMAIL"] or C["TEL"]):
+        if src != "reserver":
+            return ""
+        return ("<p>Pour une question sur le gîte ou sur vos dates, utilisez le lien « Contacter l'agence de réservation » de l'annonce Gîtes de France." if fr else
+                "<p>For a question about the cottage or your dates, use the “Contacter l'agence de réservation” (contact the booking agency) link on the Gîtes de France listing.") \
+            + (f' Les réponses aux questions les plus courantes sont aussi sur la <a href="{href(lang, lang, "home", "#faq")}">page d\'accueil</a>.</p>' if fr else
+               f' Answers to the most common questions are also on the <a href="{href(lang, lang, "home", "#faq")}">home page</a>.</p>')
+    ask = "Une question sur le gîte ou sur vos dates ? Écrivez ou appelez le propriétaire." if fr else "A question about the cottage or your dates? Write to or call the owner."
+    main_cls, alt_cls = ("btn-secondary", "btn-secondary") if src == "band" else ("btn-primary", "btn-secondary")
+    btns = lines = ""
+    if C["EMAIL"]:
+        subject = urllib.parse.quote("Question sur le gîte" if fr else "Question about the cottage")
+        btns += (f'<a class="btn {main_cls}" href="mailto:{C["EMAIL"]}?subject={subject}" data-track="Contact e-mail" data-src="{src}">'
+                 f'{"Envoyer un message" if fr else "Send a message"}</a>')
+        lines += f'<a href="mailto:{C["EMAIL"]}">{C["EMAIL"]}</a>'
+    if C["TEL"]:
+        tel = C["TEL_INTL"] or re.sub(r"\s", "", C["TEL"])
+        btns += (f'<a class="btn {alt_cls}" href="tel:{tel}" data-track="Contact téléphone" data-src="{src}">'
+                 f'{"Appeler" if fr else "Call"}</a>')
+        lines += f'<a href="tel:{tel}">{C["TEL"]}</a>'
+    return f'<div class="contact"><p>{ask}</p><div class="btns">{btns}</div><p class="contact-lines">{lines}</p></div>'
+
+
 def route_html(lang):
     s = S[lang]
     items = ""
@@ -176,6 +203,7 @@ def plan_svg(lang):
 def expand(content, lang, root):
     content = re.sub(r"\{\{PIC:([\w-]+)\|([^}]+)\}\}", lambda m: pic(m.group(1), lang, m.group(2), root), content)
     content = re.sub(r"\{\{L:(\w+)(#[\w-]+)?\}\}", lambda m: href(lang, lang, m.group(1), m.group(2) or ""), content)
+    content = re.sub(r"\{\{CONTACT:(\w+)\}\}", lambda m: contact_html(lang, m.group(1)), content)
     content = re.sub(r"\{\{BOOK:(\w+)\}\}", lambda m: book_btns(lang, m.group(1)), content)
     rep = {"FAQ_HTML": faq_html(lang), "FAQ_SPA_HTML": faq_html(lang, "faq_spa"), "FAQ_GITE_HTML": faq_html(lang, "faq_gite"), "FACTS_HTML": facts_html(lang), "DIST_HTML": dist_html(lang), "WHO_HTML": who_html(lang),
            "GALLERY_HTML": gallery_html(lang, root), "DISPO_HTML": dispo_html(lang, root), "MAP_HTML": map_html(lang), "ROUTE_HTML": route_html(lang), "PLAN_SVG": plan_svg(lang),

@@ -14,7 +14,7 @@ CONFIG = {
     "DEPARTEMENT": "Seine-Maritime", "PAYS_LOCAL": "pays de Caux", "REGION": "Normandie", "GEO_REGION": "FR-76",
     "RUE": "243 rue Gustave Flaubert", "CP": "76890",
     "LAT": "49.6372943", "LON": "1.0112973",
-    "TEL": "", "TEL_INTL": "", "EMAIL": "",                                # vides = masqués
+    "TEL": "06 84 12 24 17", "TEL_INTL": "+33684122417", "EMAIL": "ph.bourgain@gmail.com",   # vides = masqués
     # la maison
     "CAPACITE": "5", "CHAMBRES": "2", "LITS": "5", "SURFACE_SPA": "80", "SPA_NAGE_DIM": "4 × 2 m",
     "EPIS": "3", "ARRIVEE": "16 h", "DEPART": "10 h", "ARRIVEE_EN": "4 pm", "DEPART_EN": "10 am",
