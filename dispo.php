@@ -5,7 +5,7 @@
  * Lit le calendrier Gîtes de France du gîte (lien d'export iCal de l'espace propriétaire), fusionne les nuits réservées
  * et renvoie : { "updated": "...", "booked": [["2027-04-10", "2027-04-12"], ...] }  (date de départ exclue).
  *
- * Le lien iCal est privé : ils vont dans dispo-config.php, déposé seulement sur l'hébergement IONOS
+ * Le lien iCal est privé : il va dans dispo-config.php, déposé seulement sur l'hébergement IONOS
  * et jamais publié sur GitHub (voir dispo-config.exemple.php et .gitignore).
  * Résultat gardé 30 minutes en cache.
  * Si le calendrier ne répond pas, on renvoie le dernier résultat lu, sinon une erreur : la section reste alors cachée

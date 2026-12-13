@@ -156,7 +156,7 @@ def plan_svg(lang):
     if lang == "fr":
         t, d = "Coupe de la longère", "À l'étage : pièce de vie, cuisine, deux chambres et salle d'eau. Au rez-de-chaussée : l'entrée et l'espace bien-être de 80 m²."
         up = ["Étage", "Pièce de vie et cuisine, poêle à bois", "Deux chambres, salle d'eau"]
-        down = ["Rez-de-chaussée", "Espace bien-être de 80 m²", "Spa, spa de nage, sauna"]
+        down = ["Rez-de-chaussée", "Espace bien-être de 80 m²", "Jacuzzi, spa de nage, sauna"]
     else:
         t, d = "Cross-section of the longhouse", "Upstairs: living space, kitchen, two bedrooms and shower room. Ground floor: entrance and the 80 m² wellness area."
         up = ["Upstairs", "Living space and kitchen, wood stove", "Two bedrooms, shower room"]

@@ -16,6 +16,7 @@ CROPS = {
     "vue-aerienne": "crop=iw:ih*0.76:0:ih*0.02",        # filigrane du drone en bas
     "longere-jardin": "crop=iw:ih*0.80:0:ih*0.06",
     "salon-poele": "crop=iw*0.88:ih:iw*0.12:0",        # personne dans le miroir à gauche
+    "spa-de-nuit": "crop=iw*0.84:ih:iw*0.16:0",        # personne dans le jacuzzi à gauche
 }
 
 sizes = {}
