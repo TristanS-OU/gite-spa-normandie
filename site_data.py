@@ -9,7 +9,7 @@ import datetime
 CONFIG = {
     # identité et lieu
     "NOM": "Gîte Spa Normandie", "BRAND": "Gîte Spa Normandie",
-    "DOMAINE": "gite-spa-normandie.fr",                                   # enregistré chez IONOS
+    "DOMAINE": "gitespanormandie.fr",   # IONOS ; gite-spa-normandie.fr (sans accent) n'est PAS au propriétaire
     "VILLE": "Saint-Ouen-du-Breuil", "VILLE_A": "à Saint-Ouen-du-Breuil", "VILLE_SLUG": "saint-ouen-du-breuil",
     "DEPARTEMENT": "Seine-Maritime", "PAYS_LOCAL": "pays de Caux", "REGION": "Normandie", "GEO_REGION": "FR-76",
     "RUE": "243 rue Gustave Flaubert", "CP": "76890",
@@ -290,7 +290,7 @@ S = {
             ("Quels équipements sont disponibles ?", "Vous disposez d'un spa de nage chauffé de 4 × 2 mètres, avec aquabike, d'un bain à remous (jacuzzi) à jets, d'un sauna finlandais et d'un vélo d'appartement. Des transats, un coin salon, une douche et des WC séparés complètent l'installation."),
             ("Le gîte et le spa sont-ils ouverts toute l'année ?", "Le gîte accueille les voyageurs de mars à décembre. Il est fermé en janvier et février. Pendant toute la période d'ouverture, le spa est accessible 3 heures par jour."),
             ("Les enfants peuvent-ils profiter du spa ?", "Oui. Les enfants ont accès au spa, sous la responsabilité de leurs parents."),
-            ("Faut-il apporter des serviettes ?", "Les modalités concernant le linge de toilette sont à vérifier auprès des propriétaires avant votre arrivée."),
+            ("Faut-il apporter des serviettes ?", "Non, les serviettes sont fournies, tout comme le linge de lit."),
         ],
         "who": [
             ("En couple", "Un week-end pour deux : le spa en fin d'après-midi, le poêle le soir, la chambre parentale et son lit de 180."),
@@ -369,7 +369,7 @@ S = {
             ("What facilities are available?", "You have a heated 4 × 2 metre swim spa with an aqua bike, a hot tub (Jacuzzi) with jets, a Finnish sauna and an exercise bike. Loungers, a lounge corner, a shower and a separate toilet complete the area."),
             ("Are the cottage and spa open all year?", "The cottage welcomes guests from March to December. It is closed in January and February. Throughout the open season, the spa is available for 3 hours per day."),
             ("Can children use the spa?", "Yes. Children can use the spa, under their parents' responsibility."),
-            ("Should we bring towels?", "Please check the arrangements for towels with the owners before you arrive."),
+            ("Should we bring towels?", "No, towels are provided, as is the bed linen."),
         ],
         "who": [
             ("For two", "A weekend for two: the spa in the late afternoon, the stove in the evening, the main bedroom and its 180 cm bed."),
